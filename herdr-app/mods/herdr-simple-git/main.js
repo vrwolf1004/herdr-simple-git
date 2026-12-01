@@ -1,4 +1,4 @@
-// herdr-app view for herdr-simple-git: a read-only table of git repo statuses.
+﻿// herdr-app view for herdr-simple-git: a read-only table of git repo statuses.
 // Refresh runs src/app_status.py once; clicking a row shows its `git status -sb`. Nothing is written.
 
 import { View, div } from "gpui-kit";
@@ -9,6 +9,16 @@ const ROOT = "C:/work/app/herdr-simple-git";
 const DEFAULT_FOLDER = "C:/work/app";
 
 // Same rules as repo_state() in src/dock.py.
+// Same wording as herdr's dock (dock.py / locales ko.json).
+const detailOf = (r) => {
+  if (r.error) return "오류";
+  const parts = [];
+  if (r.changed) parts.push("변경 " + r.changed + "개");
+  if (r.behind) parts.push("업데이트(pull) 대기 " + r.behind + "개");
+  if (r.ahead) parts.push("push 전 " + r.ahead + "개");
+  return parts.join(", ") || "변경 없음";
+};
+
 const stateOf = (r) => (r.error ? "blocked" : r.changed || r.ahead ? "working" : "idle");
 
 export default class PluginView extends View {
@@ -100,7 +110,7 @@ export default class PluginView extends View {
     const status = (r) => {
       const st = stateOf(r), c = tone[st] ?? t.dim;
       return h_flex().gap(6).px(10).h(22).rounded(11).items_center().bg(c + "1a")
-        .child(div().size(6).rounded(3).bg(c)).child(div().text_size(11).text_color(c).child(st));
+        .child(div().size(6).rounded(3).bg(c)).child(div().text_size(11).text_color(c).child(detailOf(r)));
     };
     const th = (text, w) => div().w(w).text_size(10).font_semibold().text_color(t.dim).child(text.toUpperCase());
     const cell = (text, w, c) => div().w(w).text_color(c ?? t.foreground).truncate().child(String(text));
