@@ -14,7 +14,10 @@ Link the plugin folder into herdr from a local clone:
 
 ```sh
 herdr plugin link "C:\path\to\herdr-simple-git"
+herdr plugin link "C:\path\to\herdr-dock-grid"
 ```
+
+The dock code comes from the linked `herdr-dock-grid`, so link it as well.
 
 Confirm the actions are registered:
 

@@ -8,7 +8,6 @@ herdr-simple-git/
   src/index.py        update, commit, push, and all action implementation
   src/gitstatus.py    porcelain status and branch parsing, shared by actions and dock
   src/dock.py         optional repository dock agent and background scanner
-  src/herdr_api.py    herdr CLI and socket helpers
   src/intro.py        shared dock introduction pane
   src/i18n.py         language detection and t() for translated messages
   src/locales/        one <language>.json per supported language
@@ -22,7 +21,7 @@ herdr-simple-git/
 
 ## Dock and status parsing
 
-The dock host is started in a pane by `src/dock.py start`. It gets its pane from `ensure_dock_pane` in `dock_layout.py` (the installed `herdr-dock-grid` if present, otherwise the local copy), and `dock-stop` releases it. `RepoScanner` performs repository discovery and status reads on a daemon background thread, leaving the pane's input loop responsive. Each repository status comes from `git status --porcelain=v1 -b -z`; `src/gitstatus.py` parses the branch header and NUL-delimited status entries, including rename/copy records. The push action checks for an upstream before pushing and prints the `git push -u origin <branch>` command when one is missing.
+The dock host is started in a pane by `src/dock.py start`. It gets its pane from `ensure_dock_pane` in `dock_layout.py` (from the linked `herdr-dock-grid`, which is required), and `dock-stop` releases it. `RepoScanner` performs repository discovery and status reads on a daemon background thread, leaving the pane's input loop responsive. Each repository status comes from `git status --porcelain=v1 -b -z`; `src/gitstatus.py` parses the branch header and NUL-delimited status entries, including rename/copy records. The push action checks for an upstream before pushing and prints the `git push -u origin <branch>` command when one is missing.
 
 ## Translations
 

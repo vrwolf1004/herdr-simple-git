@@ -1,7 +1,7 @@
 # 개선 문서
 
 - 작성 기준: 2026-10-22, 커밋 `8924b2d` (`git log -1 --format=%h`)
-- 공용 도크 모듈: `src/dock_layout.py` 는 복사본. `load_dock_layout()`(`src/dock.py:30`)이 설치된 herdr-dock-grid 원본을 먼저 찾고, 없으면 이 복사본을 쓴다. 복사본은 herdr-dock-grid 0.7.1 원본과 내용이 같다(diff 확인).
+- 공용 도크 모듈: 복사본을 없앴다. `dock.py` 의 `_grid_src()`가 링크된 herdr-dock-grid 의 `src/` 를 찾아 `dock_layout`, `herdr_api` 를 가져온다.
 - 할 일 목록: [todo.md](todo.md). 이미 적힌 항목은 옮기지 않고 거기서 관리한다.
 - 표기: "확인됨" = 현재 코드에서 직접 본 내용. "확인 필요" = 코드로 추정만 했고 실행해 보지 않음.
 
