@@ -2,7 +2,7 @@
 // Refresh runs src/app_status.py once; clicking a row shows its `git status -sb`. Nothing is written.
 
 import { View, div } from "gpui-kit";
-import { v_flex, h_flex } from "gpui-base";
+import { v_flex, h_flex, Input, InputState } from "gpui-base";
 import { exec, pickFolder, theme, props, closeOverlay } from "herdr";
 
 const ROOT = "C:/work/app/herdr-simple-git";
@@ -11,12 +11,12 @@ const DEFAULT_FOLDER = "C:/work/app";
 // Same rules as repo_state() in src/dock.py.
 // Same wording as herdr's dock (dock.py / locales ko.json).
 const detailOf = (r) => {
-  if (r.error) return "오류";
+  if (r.error) return "error";
   const parts = [];
-  if (r.changed) parts.push("변경 " + r.changed + "개");
-  if (r.behind) parts.push("업데이트(pull) 대기 " + r.behind + "개");
-  if (r.ahead) parts.push("push 전 " + r.ahead + "개");
-  return parts.join(", ") || "변경 없음";
+  if (r.changed) parts.push("changed " + r.changed);
+  if (r.behind) parts.push("pull " + r.behind + " pending");
+  if (r.ahead) parts.push("push " + r.ahead + " pending");
+  return parts.join(", ") || "no changes";
 };
 
 const stateOf = (r) => (r.error ? "blocked" : r.changed || r.ahead ? "working" : "idle");
@@ -30,6 +30,8 @@ export default class PluginView extends View {
     this.detail = "";
     this.selected = null;
     this.updating = false;
+    this.filter = InputState.new({ placeholder: "Filter repositories…" });
+    this.filter.on("change", (_e, cx) => cx.notify());
     this.refresh(cx);
   }
 
@@ -114,6 +116,8 @@ export default class PluginView extends View {
     };
     const th = (text, w) => div().w(w).text_size(10).font_semibold().text_color(t.dim).child(text.toUpperCase());
     const cell = (text, w, c) => div().w(w).text_color(c ?? t.foreground).truncate().child(String(text));
+    const query = this.filter.value().trim().toLowerCase();
+    const shown = this.repos.filter((r) => r.name.toLowerCase().includes(query));
     const head = h_flex().px(14).h(34).gap(8).items_center().bg(t.surface)
       .child(th("repo", 170)).child(th("branch", 110)).child(th("changed", 70)).child(th("ahead / behind", 110)).child(th("status", 90));
     return v_flex()
@@ -145,10 +149,12 @@ export default class PluginView extends View {
         .child(div().id("herdr-simple-git-refresh").px(12).h(28).rounded(8).flex().items_center().gap(6)
           .bg(t.popover).border(1).border_color(t.border).text_color(t.foreground)
           .on_click((_e, cx) => this.refresh(cx)).child(this.loading ? "loading…" : "↻  Refresh")))
+      // filter by repo name (not saved; shows the matches only)
+      .child(Input.new(this.filter))
       // repo table
       .child(v_flex().flex_1().min_h(0).rounded(12).bg(t.popover).border(1).border_color(t.border).overflow_hidden()
         .child(head)
-        .child(div().flex_1().min_h(0).overflow_y_scroll().child(v_flex().children(this.repos.map((r, i) =>
+        .child(div().h(420).overflow_y_scroll().child(v_flex().children(shown.map((r, i) =>
           h_flex().id("herdr-simple-git-row-" + i).px(14).h(42).gap(8).items_center()
             .border_b(1).border_color(t.border).hover((s) => s.bg(t.accent + "0f"))
             .on_click((_e, cx) => this.show(r, cx))
