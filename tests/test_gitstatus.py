@@ -25,6 +25,8 @@ def make_repo(root):
     repo = Path(root) / "repo"
     repo.mkdir()
     git(repo, "init", "-q", "-b", "main")
+    git(repo, "config", "user.name", "t")  # index.commit 은 환경변수가 아니라 저장소 설정을 읽는다
+    git(repo, "config", "user.email", "t@t")
     (repo / "a.txt").write_text("a", encoding="utf-8")
     git(repo, "add", "-A")
     git(repo, "commit", "-q", "-m", "init")
