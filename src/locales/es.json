@@ -1,4 +1,6 @@
 {
+  "dock.pull_pending": "pull pendiente",
+  "dock.push_pending": "push pendiente",
   "dock.quit_confirm": "¿Salir? Pulsa y para salir, otra tecla para quedarte",
   "hint.help": "Ctrl+H ayuda",
   "error.no_repo_config": "Escribe la ruta del repositorio en {path}",

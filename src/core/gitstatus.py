@@ -52,3 +52,31 @@ def ahead_count(header):
 def behind_count(header):
     match = re.search(r"behind (\d+)", header)
     return int(match.group(1)) if match else 0
+
+
+def parse_manifest_version(text):
+    """herdr-plugin.toml 본문에서 최상위 version 값을 꺼낸다. 없으면 "-"."""
+    match = re.search(r'^version\s*=\s*"([^"]+)"', text, re.MULTILINE)
+    return match.group(1) if match else "-"
+
+
+def parse_latest_tag(output):
+    """`git describe --tags --abbrev=0` 의 출력. 태그가 없거나 비어 있으면 "-"."""
+    return output.strip() or "-"
+
+
+def display_version(version):
+    """표시용 버전: 앞에 v 를 붙인다 (이미 v 가 있으면 한 번만). 없으면 "-"."""
+    if version == "-":
+        return "-"
+    return "v" + re.sub(r"^[vV]", "", version)
+
+
+def display_tag(tag):
+    """표시용 태그: git 의 값은 그대로 두고, v 로 시작하면 v 만 뗀다 (v0.8.5 -> 0.8.5)."""
+    return re.sub(r"^[vV](?=\d)", "", tag)
+
+
+def version_tag_text(version, tag):
+    """`v0.7.7 (tag 0.7.7)` 형식. 버전이나 태그가 없으면 `-`."""
+    return f"{display_version(version)} (tag {display_tag(tag)})"

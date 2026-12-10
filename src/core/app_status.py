@@ -7,11 +7,35 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from gitstatus import ahead_count, behind_count, parse_branch, parse_status_z
+from gitstatus import ahead_count, behind_count, parse_branch, parse_latest_tag, parse_manifest_version, parse_status_z
+
+
+def plugin_version(path):
+    """플러그인 매니페스트의 version. 저장소 루트의 herdr-plugin.toml, 없으면 python/herdr-plugin.toml (플러그인 루트가 하위 폴더인 경우). 둘 다 없으면 "-"."""
+    for relative in ("herdr-plugin.toml", os.path.join("python", "herdr-plugin.toml")):
+        try:
+            with open(os.path.join(path, relative), encoding="utf-8", errors="replace") as handle:
+                return parse_manifest_version(handle.read())
+        except OSError:
+            continue
+    return "-"
+
+
+def latest_tag(path):
+    """git describe --tags --abbrev=0. 태그가 없거나 git 이 실패하면 "-"."""
+    try:
+        result = subprocess.run(
+            ["git", "-C", path, "describe", "--tags", "--abbrev=0"],
+            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=20,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return "-"
+    return parse_latest_tag(result.stdout) if result.returncode == 0 else "-"
 
 
 def repo_status(path):
-    status = {"name": os.path.basename(path), "branch": "", "changed": 0, "ahead": 0, "behind": 0, "error": False}
+    status = {"name": os.path.basename(path), "branch": "", "changed": 0, "ahead": 0, "behind": 0, "error": False,
+              "version": plugin_version(path), "tag": latest_tag(path)}
     result = subprocess.run(
         ["git", "-C", path, "status", "--porcelain=v1", "-b", "-z"],
         capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=20,

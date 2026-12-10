@@ -1,4 +1,6 @@
 {
+  "dock.pull_pending": "pull en attente",
+  "dock.push_pending": "push en attente",
   "dock.quit_confirm": "Quitter ? y pour quitter, une autre touche pour rester",
   "hint.help": "Ctrl+H aide",
   "error.no_repo_config": "Indiquez le chemin du dépôt dans {path}",

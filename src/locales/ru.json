@@ -1,4 +1,6 @@
 {
+  "dock.pull_pending": "pull ожидает",
+  "dock.push_pending": "push ожидает",
   "dock.quit_confirm": "Выйти? y — выход, любая другая клавиша — остаться",
   "hint.help": "Ctrl+H справка",
   "error.no_repo_config": "Укажите путь к репозиторию в {path}",

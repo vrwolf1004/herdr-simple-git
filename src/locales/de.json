@@ -1,4 +1,6 @@
 {
+  "dock.pull_pending": "pull ausstehend",
+  "dock.push_pending": "push ausstehend",
   "dock.quit_confirm": "Beenden? y zum Beenden, andere Taste zum Bleiben",
   "hint.help": "Strg+H Hilfe",
   "error.no_repo_config": "Trage den Repository-Pfad in {path} ein",

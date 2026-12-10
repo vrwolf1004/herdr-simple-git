@@ -4,7 +4,7 @@
 import { View, div, svg } from "gpui-kit";
 import { v_flex, h_flex, Input, InputState } from "gpui-base";
 import { exec, pickFolder, theme, props, openOverlay } from "herdr";
-import { detailOf, stateOf, filterRepos } from "./core.js";
+import { detailOf, stateOf, filterRepos, versionTagOf } from "./core.js";
 
 // Ctrl+Q and ✕ ask before closing this window (the shipped confirm mod runs the close on Enter). Esc only closes the open modal.
 function svgOf(path, size, color) {
@@ -115,8 +115,8 @@ export default class PluginView extends View {
     const cell = (text, w, c) => div().w(w).text_color(c ?? t.foreground).truncate().child(String(text));
     const query = this.filter.value().trim().toLowerCase();
     const shown = filterRepos(this.repos, query);
-    const head = h_flex().px(14).h(34).gap(8).items_center().bg(t.surface)
-      .child(th("repo", 170)).child(th("branch", 110)).child(th("changed", 70)).child(th("ahead / behind", 110)).child(th("status", 90));
+    const head = h_flex().px(10).h(34).gap(6).items_center().bg(t.surface)
+      .child(th("repo", 140)).child(th("branch", 80)).child(th("changed", 56)).child(th("version / tag", 150)).child(th("status", 84));
     const closeBtn = () => div().id("herdr-simple-git-close").size(28).flex().items_center().justify_center().rounded(8)
       .border(1).border_color(t.border).bg(t.popover).hover((el) => el.bg(t.border)).cursor_pointer()
       .on_click(() => askClose()).tooltip("Close")
@@ -157,14 +157,14 @@ export default class PluginView extends View {
       .child(v_flex().flex_1().min_h(0).rounded(12).bg(t.popover).border(1).border_color(t.border).overflow_hidden()
         .child(head)
         .child(div().h(420).overflow_y_scroll().child(v_flex().children(shown.map((r, i) =>
-          h_flex().id("herdr-simple-git-row-" + i).px(14).h(42).gap(8).items_center()
+          h_flex().id("herdr-simple-git-row-" + i).px(10).h(42).gap(6).items_center()
             .border_b(1).border_color(t.border).hover((s) => s.bg(t.accent + "0f"))
             .on_click((_e, cx) => this.show(r, cx))
-            .child(cell(r.name, 170, t.foreground).font_semibold())
-            .child(div().w(110).child(chip(r.branch, t.muted, t.surface)))
-            .child(cell(r.changed, 70, t.dim))
-            .child(cell(`↑ ${r.ahead}  ↓ ${r.behind}`, 110, t.dim).font_family("JetBrains Mono"))
-            .child(div().w(90).child(status(r)))
+            .child(cell(r.name, 140, t.foreground).font_semibold())
+            .child(div().w(80).child(chip(r.branch, t.muted, t.surface)))
+            .child(cell(r.changed, 56, t.dim))
+            .child(cell(versionTagOf(r), 150, t.dim).font_family("JetBrains Mono"))
+            .child(div().w(84).child(status(r)))
         )))))
       // detail
       // selected repo: a modal over this pane (click outside, ✕ or Esc closes it)

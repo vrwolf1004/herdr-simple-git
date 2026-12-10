@@ -1,4 +1,6 @@
 {
+  "dock.pull_pending": "pull 待ち",
+  "dock.push_pending": "push 待ち",
   "dock.quit_confirm": "終了しますか？ y で終了、他のキーで取り消し",
   "hint.help": "Ctrl+H ヘルプ",
   "error.no_repo_config": "{path} にリポジトリのパスを書いてください",

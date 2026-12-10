@@ -1,4 +1,6 @@
 {
+  "dock.pull_pending": "pull pending",
+  "dock.push_pending": "push pending",
   "dock.quit_confirm": "Quit? Press y to quit, any other key to stay",
   "hint.help": "Ctrl+H help",
   "error.no_repo_config": "Write the repository path in {path}",

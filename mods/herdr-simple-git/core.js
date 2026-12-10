@@ -16,3 +16,11 @@ export const stateOf = (r) => (r.error ? "blocked" : r.changed || r.ahead ? "wor
 
 // Repos whose name contains the query (already trimmed and lower-cased by the caller).
 export const filterRepos = (repos, query) => repos.filter((r) => r.name.toLowerCase().includes(query));
+
+// The version and latest tag shown under a repo's name, as in gitstatus.version_tag_text (Python).
+// Shown as in gitstatus.version_tag_text (Python): version with a v, tag without a leading v before a digit.
+export const versionTagOf = (r) => {
+  const version = r.version && r.version !== "-" ? "v" + r.version.replace(/^v/i, "") : "-";
+  const tag = (r.tag || "-").replace(/^v(?=\d)/i, "");
+  return `${version} (tag ${tag})`;
+};

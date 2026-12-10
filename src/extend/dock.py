@@ -54,7 +54,8 @@ for folder in (grid_src, *(os.path.join(grid_src, name) for name in ("core", "ex
         sys.path.insert(0, folder)
 import dock_layout as dock
 import herdr_api
-from gitstatus import ahead_count, behind_count, parse_branch, parse_status_z
+from app_status import latest_tag, plugin_version
+from gitstatus import ahead_count, behind_count, parse_branch, parse_status_z, version_tag_text
 
 
 def _apply_flags_to_environment(argv):
@@ -180,7 +181,8 @@ def find_repos(folder):
 
 
 def repo_status(path):
-    status = {"name": os.path.basename(path), "branch": "", "changed": 0, "ahead": 0, "behind": 0, "error": False}
+    status = {"name": os.path.basename(path), "branch": "", "changed": 0, "ahead": 0, "behind": 0, "error": False,
+              "version": plugin_version(path), "tag": latest_tag(path)}
     try:
         result = subprocess.run(
             ["git", "-C", path, "status", "--porcelain=v1", "-b", "-z"],
@@ -250,6 +252,7 @@ def wrap(text, width):
 
 
 def repo_line(repo, number):
+    """대시보드 한 줄: 번호, 저장소, 브랜치, 상태 (변경 수와 pull/push 표시, 숫자 없음), 버전과 태그."""
     if repo["error"]:
         detail = t("dock.error")
     else:
@@ -257,11 +260,12 @@ def repo_line(repo, number):
         if repo["changed"]:
             parts.append(t("dock.changed", count=repo["changed"]))
         if repo["behind"]:
-            parts.append(t("dock.behind", count=repo["behind"]))
+            parts.append(t("dock.pull_pending"))
         if repo["ahead"]:
-            parts.append(t("dock.ahead", count=repo["ahead"]))
-        detail = ", ".join(parts) or t("dock.clean")
-    return f"{number:>2} {pad_to(repo['name'], 24)} {pad_to(repo['branch'], 14)} {detail}"
+            parts.append(t("dock.push_pending"))
+        detail = "  ".join(parts) or t("dock.clean")
+    tag_text = version_tag_text(repo.get("version", "-"), repo.get("tag", "-"))
+    return f"{number:>2} {pad_to(repo['name'], 24)} {pad_to(repo['branch'], 14)} {pad_to(detail, 30)} {tag_text}"
 
 
 def panel(title, sections, color=""):
