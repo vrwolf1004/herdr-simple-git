@@ -40,6 +40,16 @@ A popup, 560 px wide and 420 px high, centered over the window. It is a light ca
 - **Shipped mods used**: none.
 - **Art**: no images; the card, chips, dots and buttons are `div()` shapes with colours from `theme()`.
 
+## Install
+
+herdr-app reads mods from `%USERPROFILE%\.config\herdr-app\mods\<name>\`. The installed folder must be a junction to `mods/herdr-simple-git` in this repo, so edits land in the repo:
+
+```powershell
+New-Item -ItemType Junction -Path "$env:USERPROFILE\.config\herdr-app\mods\herdr-simple-git" -Target "C:\work\app\herdr-simple-git\mods\herdr-simple-git"
+```
+
+If the folder already exists as a junction to an old path, remove the link first with `[System.IO.Directory]::Delete($link, $false)` (this removes only the link). Do not use `Remove-Item -Recurse` on it: that would delete the repo files.
+
 ## Watch out
 
 - **Update writes to your repositories.** It runs `git pull --ff-only`, which changes the working copy when the repository is behind. A repository with local changes or a diverged branch fails the pull and nothing is changed. Tell the person before adding the mod.
