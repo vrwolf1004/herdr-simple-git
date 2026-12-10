@@ -1,8 +1,0 @@
-{
-  "place": "none",
-  "title": "herdr-simple-git",
-  "overlay": { "kind": "popup", "width": 560, "height": 420 },
-  "palette": [
-    { "title": "herdr-simple-git: open", "command": "mod.open", "args": { "name": "herdr-simple-git" }, "words": "herdr-simple-git herdr-simple-git" }
-  ]
-}
