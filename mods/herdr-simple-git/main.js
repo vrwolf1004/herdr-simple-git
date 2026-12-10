@@ -1,9 +1,16 @@
 // herdr-app view for herdr-simple-git: a read-only table of git repo statuses.
 // Refresh runs src/app_status.py once; clicking a row shows its `git status -sb`. Nothing is written.
 
-import { View, div } from "gpui-kit";
+import { View, div, svg } from "gpui-kit";
 import { v_flex, h_flex, Input, InputState } from "gpui-base";
-import { exec, pickFolder, theme, props, closeOverlay } from "herdr";
+import { exec, pickFolder, theme, props, openOverlay } from "herdr";
+
+// Ctrl+Q and ✕ ask before closing this window (the shipped confirm mod runs the close on Enter). Esc only closes the open modal.
+function svgOf(path, size, color) {
+  return div().text_color(color).flex().items_center().justify_center().child(svg(path).size(size));
+}
+
+const askClose = () => openOverlay({ mod: "confirm", kind: "dialog", props: { title: "Close this window?", detail: "Enter closes it. Esc keeps it open.", command: { name: "overlay.close", args: { id: props().overlay } } } });
 
 // Where the herdr-simple-git repo is cloned. Change this to your own path.
 const ROOT = "C:/work/app/herdr-simple-git";
@@ -122,13 +129,17 @@ export default class PluginView extends View {
     const shown = this.repos.filter((r) => r.name.toLowerCase().includes(query));
     const head = h_flex().px(14).h(34).gap(8).items_center().bg(t.surface)
       .child(th("repo", 170)).child(th("branch", 110)).child(th("changed", 70)).child(th("ahead / behind", 110)).child(th("status", 90));
+    const closeBtn = () => div().id("herdr-simple-git-close").size(28).flex().items_center().justify_center().rounded(8)
+      .border(1).border_color(t.border).bg(t.popover).hover((el) => el.bg(t.border)).cursor_pointer()
+      .on_click(() => askClose()).tooltip("Close")
+      .child(svgOf("icons/lucide/x.svg", 14, t.foreground));
     return v_flex()
       .id("herdr-simple-git").relative()
       .track_focus(this.handle)
       .on_key_down((e, cx) => {
+        if (e.keystroke === "ctrl-q") return askClose();
         if (e.key !== "escape") return;
         if (this.selected) { this.selected = null; return cx.notify(); }
-        return closeOverlay(props().overlay);
       })
       .size_full().min_h(0).p(12).gap(12).bg(t.popover).text_size(12)
       // app bar
@@ -138,7 +149,8 @@ export default class PluginView extends View {
         .child(div().text_color(t.dim).child("/"))
         .child(div().text_size(11).text_color(t.muted).child("simple-git"))
         .child(div().flex_1())
-        .child(div().text_size(11).text_color(t.dim).child(`${this.repos.length} repositories`)))
+        .child(div().text_size(11).text_color(t.dim).child(`${this.repos.length} repositories`))
+        .child(closeBtn()))
       // title row
       .child(h_flex().gap(10).items_center()
         .child(div().text_size(16).font_bold().text_color(t.foreground).child("Git"))

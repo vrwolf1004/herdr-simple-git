@@ -19,7 +19,7 @@ The pane is a boxed panel titled `🐺  herdr-simple-git  🌕`. It shows the fo
   herdr-simple-git         main           push 전 1개
 ```
 
-Press `Ctrl+H` to open a help popup over the panel; press it again to close it. In English it lists `[folder path] choose folder`, `[n] select repo, then [u] update (pull)`, `[Enter] update now`, `[t] theme`, and `[l] language`. The same keys are translated in the other languages. `Ctrl+H` works on Windows, and only when the input line is empty (Ctrl+H and Backspace are the same key code there).
+Press `Ctrl+H` to open a help popup over the panel; press `Esc` to close it. In English it lists `[folder path] choose folder`, `[n] select repo, then [u] update (pull)`, `[Enter] update now`, `[t] theme`, and `[l] language`. The same keys are translated in the other languages. `Ctrl+H` works on Windows, and only when the input line is empty (Ctrl+H and Backspace are the same key code there).
 
 ## Theme and language
 
@@ -52,7 +52,7 @@ herdr plugin action invoke dock-stop --plugin herdr-simple-git            # Linu
 - `dock-stop` releases the agent, closes its pane, and calls `release_dock_pane`. The workspace is closed only if nothing else is left in it.
 
 > `herdr-dock-grid` link is required. Link it with `herdr plugin link <herdr-dock-grid path>`. Without it the plugin exits with a message asking you to link it. The plugin has no `dock_layout.py` or `herdr_api.py` copy.
-- Pressing Ctrl+C in the dock pane stops the host cleanly without a traceback, but leaves the pane open at its shell prompt. Use `dock-stop` to release the agent and close the pane.
+- Ctrl+C does not quit the dock. To stop it, use `dock-stop`, which releases the agent and closes the pane.
 - Starting twice is safe. A running host is detected through its heartbeat.
 
 ## How it works

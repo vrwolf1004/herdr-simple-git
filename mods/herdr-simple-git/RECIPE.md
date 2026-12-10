@@ -25,13 +25,13 @@ A popup, 560 px wide and 420 px high, centered over the window. It is a light ca
 - **Filter**: shows only repositories whose names contain the text.
 - **Click a row**: opens the modal and runs `git status -sb` in that repository.
 - **Update**: runs `git pull --ff-only` in that repository, hidden, with no new window. While it runs the button reads "updating…". The result text is shown in the modal, and the table is refreshed after.
-- **Close the modal**: ✕, click outside it, or Escape. Escape with no modal open closes the popup.
+- **Close the modal**: ✕, click outside it, or Escape. Escape with no modal open does nothing. Ctrl+Q and the ✕ in the app bar ask before closing the window.
 - Nothing else is written. Only Update changes a repository, and only by a fast-forward pull.
 
 ## Built from
 
 - **mod.json**: `place: "none"`, `overlay: { kind: "popup", width: 560, height: 420 }`, one palette entry: title `herdr-simple-git: open`, command `mod.open`, args `{ "name": "herdr-simple-git" }`, words `herdr-simple-git herdr-simple-git`.
-- **main.js** imports `View`, `div` from `gpui-kit`; `v_flex`, `h_flex`, `Input`, `InputState` from `gpui-base`; `exec`, `pickFolder`, `theme`, `props`, `closeOverlay` from `herdr`.
+- **main.js** imports `View`, `div` from `gpui-kit`; `v_flex`, `h_flex`, `Input`, `InputState` from `gpui-base`; `exec`, `pickFolder`, `theme`, `props`, `openOverlay` from `herdr`.
 - **Repository list**: `exec("python", ["-X", "utf8", ROOT + "/src/app_status.py", folder])`. The script prints JSON, one entry per repository, with `name`, `branch`, `changed`, `ahead`, `behind` and `error`. The status text rules are the same as the dock's (`src/dock.py`).
 - **Status detail**: `exec("git", ["-C", folder + "/" + name, "status", "-sb"])`.
 - **Update**: `exec("powershell", …)` starts `git -C <repo> pull --ff-only` with `Start-Process`, hidden, with stdin, stdout and stderr redirected to temp files, then echoes the output.
@@ -68,4 +68,4 @@ If the folder already exists as a junction to an old path, remove the link first
 - Clicking a repository shows its `git status -sb` in the modal.
 - On a repository that is behind, Update pulls it, the result text appears, and the row's status changes to `no changes`.
 - With a dirty or diverged repository, Update leaves it unchanged and the result text says why.
-- Escape closes the modal first, then the popup.
+- Escape closes the modal. It never closes the window; Ctrl+Q and ✕ ask first.
