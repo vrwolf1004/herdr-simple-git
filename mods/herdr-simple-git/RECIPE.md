@@ -32,7 +32,7 @@ A popup, 560 px wide and 420 px high, centered over the window. It is a light ca
 
 - **mod.json**: `place: "none"`, `overlay: { kind: "popup", width: 560, height: 420 }`, one palette entry: title `herdr-simple-git: open`, command `mod.open`, args `{ "name": "herdr-simple-git" }`, words `herdr-simple-git herdr-simple-git`.
 - **main.js** imports `View`, `div` from `gpui-kit`; `v_flex`, `h_flex`, `Input`, `InputState` from `gpui-base`; `exec`, `pickFolder`, `theme`, `props`, `openOverlay` from `herdr`.
-- **Repository list**: `exec("python", ["-X", "utf8", ROOT + "/src/app_status.py", folder])`. The script prints JSON, one entry per repository, with `name`, `branch`, `changed`, `ahead`, `behind` and `error`. The status text rules are the same as the dock's (`src/dock.py`).
+- **Repository list**: `exec("python", ["-X", "utf8", ROOT + "/src/core/app_status.py", folder])`. The script prints JSON, one entry per repository, with `name`, `branch`, `changed`, `ahead`, `behind` and `error`. The status text rules are the same as the dock's (`src/extend/dock.py`).
 - **Status detail**: `exec("git", ["-C", folder + "/" + name, "status", "-sb"])`.
 - **Update**: `exec("powershell", …)` starts `git -C <repo> pull --ff-only` with `Start-Process`, hidden, with stdin, stdout and stderr redirected to temp files, then echoes the output.
 - **ROOT**: a constant at the top of `main.js`, `const ROOT = "C:/work/app/herdr-simple-git";`. Change it to the folder where you cloned the herdr-simple-git repo.

@@ -25,6 +25,9 @@ import time
 import unicodedata
 from pathlib import Path
 
+# core 모듈(gitstatus, i18n, app_status)은 src/core 에 있다. 이 파일을 직접 실행해도 찾도록 경로를 넣는다.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "core"))
+
 def _grid_src():
     """링크된 herdr-dock-grid 의 src 폴더. herdr_api 를 import 하기 전이라 herdr plugin list 를 직접 읽는다."""
     herdr = os.environ.get("HERDR_BIN_PATH") or "herdr"
@@ -45,7 +48,10 @@ def _grid_src():
 grid_src = _grid_src()
 if grid_src is None:
     sys.exit("herdr-dock-grid 가 링크되어 있지 않습니다. 먼저 herdr plugin link <herdr-dock-grid 경로> 를 실행하세요.")
-sys.path.insert(0, grid_src)
+# herdr-dock-grid 는 src/core(dock_layout)와 src/extend(herdr_api)로 나뉘어 있다. 예전 src 배치도 함께 넣는다.
+for folder in (grid_src, *(os.path.join(grid_src, name) for name in ("core", "extend", "dockgrid_core", "dockgrid_extend"))):
+    if os.path.isdir(folder):
+        sys.path.insert(0, folder)
 import dock_layout as dock
 import herdr_api
 from gitstatus import ahead_count, behind_count, parse_branch, parse_status_z
@@ -67,8 +73,9 @@ from i18n import t  # noqa: E402
 
 SOURCE = "plugin:herdr-simple-git"
 DOCK_LABEL = "herdr-dock"
-# 도크 블록이 3개일 때 빈 4번째 칸에 띄우는 소개 pane 의 이름 (정의는 intro.py 에 있다)
+# 도크 블록이 3개일 때 빈 4번째 칸에 띄우는 소개 pane 의 이름 (정의는 herdr-dock-grid 의 dockgrid_extend/intro.py 에 있다)
 INTRO_LABEL = "herdr-dock-intro"
+# 소개 상자는 herdr-dock-grid 의 공용 파일 하나만 쓴다 (plugin 마다 복사하지 않는다).
 INTRO_SCRIPT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "intro.py")
 AGENT_ID = "git"
 TICK_SECONDS = 5
@@ -96,8 +103,10 @@ THEMES = {
 }
 DEFAULT_THEME = "phosphor"
 HELP_TOKEN = "\x00help"  # Ctrl+H 가 입력 맨 앞에서 눌렸을 때 입력 큐에 넣는 값 (Windows)
+ESC_TOKEN = "\x00esc"  # Esc: 열린 도움말을 닫고, 없으면 고른 저장소를 푼다
+QUIT_TOKEN = "\x00quit"  # Ctrl+Q 뒤에 y 를 누르면 넣는 값: 호스트를 끝낸다
 
-PLUGIN_DIR = Path(__file__).resolve().parent.parent
+PLUGIN_DIR = Path(__file__).resolve().parents[2]
 
 
 # ---------------------------------------------------------------- paths and state
@@ -410,7 +419,6 @@ def read_lines(lines, typed):
 def read_keys(lines, typed):
     """Windows 콘솔의 키를 직접 읽는다. Ctrl+H 와 Backspace 는 같은 \\x08 이라, 입력이 비었을 때만 도움말로 본다.
     typed["text"] 에 지금 입력 중인 글자를 둬서 화면에 바로 보이게 한다."""
-    import _thread
     import msvcrt
     buffer = []
     while True:
@@ -421,7 +429,17 @@ def read_keys(lines, typed):
         if ch in ("\x00", "\xe0"):  # 화살표 같은 특수키는 뒤에 한 글자가 더 온다
             msvcrt.getwch()
             continue
-        if ch in ("\r", "\n"):
+        if typed.get("quit_asked"):  # Ctrl+Q 뒤의 키: y 면 종료, 다른 키는 취소한다
+            typed["quit_asked"] = False
+            if ch in ("y", "Y"):
+                lines.put(QUIT_TOKEN)
+            typed["text"] = "".join(buffer)
+            continue
+        if ch == "\x11":  # Ctrl+Q: 종료를 묻는다
+            typed["quit_asked"] = True
+        elif ch == "\x1b":
+            lines.put(ESC_TOKEN)
+        elif ch in ("\r", "\n"):
             lines.put("".join(buffer).strip())
             buffer.clear()
         elif ch == "\x08" and not buffer:
@@ -429,8 +447,6 @@ def read_keys(lines, typed):
         elif ch in ("\x08", "\x7f"):
             if buffer:
                 buffer.pop()
-        elif ch == "\x03":
-            _thread.interrupt_main()  # Ctrl+C 는 본 스레드에 KeyboardInterrupt 로 전한다
         elif ch.isprintable():
             buffer.append(ch)
         typed["text"] = "".join(buffer)
@@ -557,7 +573,8 @@ def cmd_host(args):
             next_refresh = now + TICK_SECONDS
         _, repos = scanner.latest()
         rows = shutil.get_terminal_size((80, 24)).lines - 1
-        screen = build_screen(folder, repos, rows, notice, THEMES[theme], help_open)
+        shown_notice = t("dock.quit_confirm") if typed.get("quit_asked") else notice
+        screen = build_screen(folder, repos, rows, shown_notice, THEMES[theme], help_open)
         frame = (screen, typed["text"])
         if frame != shown:
             # 같은 자리에 덮어쓴다. 화면을 지우면 터미널 스크롤백에 이전 프레임이 쌓인다.
@@ -569,8 +586,17 @@ def cmd_host(args):
             text = lines.get(timeout=INPUT_POLL_SECONDS)
         except queue.Empty:
             continue
+        if text == QUIT_TOKEN:
+            return 0
+        if text == ESC_TOKEN:
+            if help_open:
+                help_open = False
+            else:
+                selected = None
+            shown = None
+            continue
         if text == HELP_TOKEN:
-            help_open = not help_open
+            help_open = True  # Ctrl+H 는 연다. 닫기는 Esc
             shown = None
             continue
         if text == "t":

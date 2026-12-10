@@ -45,7 +45,19 @@ Dock을 시작할 때 기존 pane을 확인해 재사용하고, 사용할 수 �
 | `t` + Enter | 다음 테마: 형광 녹색 → 호박색 → 터미널 기본색 (저장됨) |
 | `l` + Enter | 다음 언어: 시스템 → en → ko → ru → fr → es → de → ja → 시스템 (저장됨) |
 | `Ctrl+H` | 도움말 팝업 열기 (Windows, 입력 줄이 비어 있을 때) |
-| `Esc` | 도움말 팝업 닫기 |
+| `Esc` | 도움말 팝업 닫기. 팝업이 없으면 고른 저장소를 풉니다 |
+| `Ctrl+Q` | 호스트 종료 (`y` 확인 후). `Ctrl+C` 로는 종료하지 않습니다 |
+
+herdr-app 창(GUI)에서는 Ctrl+Q 나 제목줄의 ✕ 버튼이 같은 "Close this window?" 확인 창을 띄웁니다. Esc 는 열린 저장소 모달만 닫고 창은 닫지 않습니다.
+
+## 운영체제별 안내
+
+| OS | 독 액션 | Git 액션 (update, commit, push, all) |
+| --- | --- | --- |
+| Windows | `python`, 액션 ID 끝에 `-windows` | `python` |
+| Linux, macOS | `python3` | `python` (매니페스트 선언대로, Linux와 macOS에서는 미검증) |
+
+독은 Windows에서만 키를 직접 읽으므로 Ctrl+H 와 Ctrl+Q 는 Windows 콘솔에서만 동작합니다. Linux와 macOS에서는 줄 단위로 입력을 받으므로 이 키들이 동작하지 않습니다. Windows에서는 Ctrl+C 로 독이 멈추지 않습니다. Linux와 macOS에서는 Ctrl+C 가 호스트를 멈춥니다 (코드 확인, 실제 터미널에서는 미검증). 코드가 Cmd 를 쓰지 않으므로 macOS 의 Cmd 단축키는 지원하지 않습니다(실제 Mac 에서 미검증). herdr-app 창의 키는 herdr-app 이 전달하며, macOS 에서의 동작은 미검증입니다.
 
 ## 설치
 

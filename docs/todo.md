@@ -4,10 +4,10 @@
 
 ## 안정성 및 정확성
 
-- [x] **commit 변경 파일 수를 Git porcelain 형식에 맞게 계산** (`src/gitstatus.py`: `-z` 로 읽어 rename 은 한 항목, 줄바꿈이 든 경로도 안전. `tests/test_gitstatus.py`)
-  - `src/index.py`의 줄 수 기반 집계는 rename/copy 상태에서 파일 수를 잘못 표시할 수 있다. NUL 구분 출력 등을 파싱하고 rename/copy 회귀 테스트를 추가한다.
+- [x] **commit 변경 파일 수를 Git porcelain 형식에 맞게 계산** (`src/core/gitstatus.py`: `-z` 로 읽어 rename 은 한 항목, 줄바꿈이 든 경로도 안전. `tests/test_gitstatus.py`)
+  - `src/extend/index.py`의 줄 수 기반 집계는 rename/copy 상태에서 파일 수를 잘못 표시할 수 있다. NUL 구분 출력 등을 파싱하고 rename/copy 회귀 테스트를 추가한다.
 - [x] **브랜치 상태 파싱 보강** (detached HEAD, 커밋 없는 저장소, upstream 표기를 `gitstatus.parse_branch`에서 구분. 테스트 추가)
-  - `src/dock.py`가 branch 헤더를 구분자와 공백으로 나눠 detached HEAD나 특수 문자가 포함된 이름을 정확히 처리하지 못할 수 있다. detached HEAD와 공백 포함 upstream/브랜치 테스트를 추가한다.
+  - `src/extend/dock.py`가 branch 헤더를 구분자와 공백으로 나눠 detached HEAD나 특수 문자가 포함된 이름을 정확히 처리하지 못할 수 있다. detached HEAD와 공백 포함 upstream/브랜치 테스트를 추가한다.
 - [x] **저장소 스캔 지연이 UI 입력을 막지 않도록 개선** (`RepoScanner`가 백그라운드에서 스캔하고 입력 루프는 마지막 결과를 씀. 진행 상태 표시는 아직 없음)
   - 각 저장소에서 동기 `git status`를 수행하고 명령별 대기 상한이 있어 저장소가 많거나 느린 네트워크 파일시스템이면 갱신이 지연된다. 백그라운드 스캔과 마지막 결과 유지, 진행 상태 표시를 검토한다.
 

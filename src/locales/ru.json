@@ -1,4 +1,5 @@
 {
+  "dock.quit_confirm": "Выйти? y — выход, любая другая клавиша — остаться",
   "hint.help": "Ctrl+H справка",
   "error.no_repo_config": "Укажите путь к репозиторию в {path}",
   "error.git_failed": "Ошибка git {args}\n{stderr}",

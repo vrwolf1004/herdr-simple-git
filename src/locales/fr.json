@@ -1,4 +1,5 @@
 {
+  "dock.quit_confirm": "Quitter ? y pour quitter, une autre touche pour rester",
   "hint.help": "Ctrl+H aide",
   "error.no_repo_config": "Indiquez le chemin du dépôt dans {path}",
   "error.git_failed": "échec de git {args}\n{stderr}",

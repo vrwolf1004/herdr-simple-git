@@ -1,9 +1,10 @@
 // herdr-app view for herdr-simple-git: a read-only table of git repo statuses.
-// Refresh runs src/app_status.py once; clicking a row shows its `git status -sb`. Nothing is written.
+// Refresh runs src/core/app_status.py once; clicking a row shows its `git status -sb`. Nothing is written.
 
 import { View, div, svg } from "gpui-kit";
 import { v_flex, h_flex, Input, InputState } from "gpui-base";
 import { exec, pickFolder, theme, props, openOverlay } from "herdr";
+import { detailOf, stateOf, filterRepos } from "./core.js";
 
 // Ctrl+Q and ✕ ask before closing this window (the shipped confirm mod runs the close on Enter). Esc only closes the open modal.
 function svgOf(path, size, color) {
@@ -16,19 +17,6 @@ const askClose = () => openOverlay({ mod: "confirm", kind: "dialog", props: { ti
 const ROOT = "C:/work/app/herdr-simple-git";
 // The folder whose git repositories are listed at first. Use the folder that holds your repos.
 const DEFAULT_FOLDER = "C:/work/app";
-
-// Same rules as repo_state() in src/dock.py.
-// Same wording as herdr's dock (dock.py / locales ko.json).
-const detailOf = (r) => {
-  if (r.error) return "error";
-  const parts = [];
-  if (r.changed) parts.push("changed " + r.changed);
-  if (r.behind) parts.push("pull " + r.behind + " pending");
-  if (r.ahead) parts.push("push " + r.ahead + " pending");
-  return parts.join(", ") || "no changes";
-};
-
-const stateOf = (r) => (r.error ? "blocked" : r.changed || r.ahead ? "working" : "idle");
 
 export default class PluginView extends View {
   init(_props, cx) {
@@ -48,7 +36,7 @@ export default class PluginView extends View {
     this.loading = true;
     cx.notify();
     cx.spawn(async (cx) => {
-      const r = await exec("python", ["-X", "utf8", ROOT + "/src/app_status.py", this.folder], { cwd: ROOT, timeout: 30000 })
+      const r = await exec("python", ["-X", "utf8", ROOT + "/src/core/app_status.py", this.folder], { cwd: ROOT, timeout: 30000 })
         .catch((e) => ({ code: 1, stdout: "", stderr: String(e) }));
       try {
         this.repos = JSON.parse(r.stdout);
@@ -126,7 +114,7 @@ export default class PluginView extends View {
     const th = (text, w) => div().w(w).text_size(10).font_semibold().text_color(t.dim).child(text.toUpperCase());
     const cell = (text, w, c) => div().w(w).text_color(c ?? t.foreground).truncate().child(String(text));
     const query = this.filter.value().trim().toLowerCase();
-    const shown = this.repos.filter((r) => r.name.toLowerCase().includes(query));
+    const shown = filterRepos(this.repos, query);
     const head = h_flex().px(14).h(34).gap(8).items_center().bg(t.surface)
       .child(th("repo", 170)).child(th("branch", 110)).child(th("changed", 70)).child(th("ahead / behind", 110)).child(th("status", 90));
     const closeBtn = () => div().id("herdr-simple-git-close").size(28).flex().items_center().justify_center().rounded(8)

@@ -36,7 +36,7 @@ Git command failures print a message to stderr and exit with code 1. Common mess
 
 - `Write the repository path in <path>\repo.txt`: `repo.txt` is missing. See [setup](setup.md#configure).
 - `git <args> failed` followed by git's stderr: a git command failed, for example a pull that cannot fast-forward.
-- `Unknown action: <name>`: the plugin was invoked with an action name it does not know. This happens only when the manifest and `src/index.py` are out of sync.
+- `Unknown action: <name>`: the plugin was invoked with an action name it does not know. This happens only when the manifest and `src/extend/index.py` are out of sync.
 
 `push` prints guidance and returns without pushing when the branch has no upstream or is detached; these cases are not reported as Git command failures.
 

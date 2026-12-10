@@ -44,7 +44,19 @@ The optional dock agent lists repositories directly under a folder and shows loc
 | `t` + Enter | Next theme: phosphor green → amber → terminal default (saved) |
 | `l` + Enter | Next language: system → en → ko → ru → fr → es → de → ja → system (saved) |
 | `Ctrl+H` | Open the help popup (Windows, when the input line is empty) |
-| `Esc` | Close the help popup |
+| `Esc` | Close the help popup; with no popup open, clear the selected repo |
+| `Ctrl+Q` | Quit the dock host (answer `y` to confirm). `Ctrl+C` does not quit it |
+
+In the herdr-app window (GUI), Ctrl+Q and the ✕ button in the title line open the same "Close this window?" confirmation. Esc only closes the open repository modal; it never closes the window.
+
+## Platforms
+
+| OS | Dock actions | Git actions (update, commit, push, all) |
+| --- | --- | --- |
+| Windows | `python`; action IDs end with `-windows` | `python` |
+| Linux, macOS | `python3` | `python` (as the manifest declares; not verified on Linux or macOS) |
+
+The dock reads keys directly only on Windows, so Ctrl+H and Ctrl+Q work only in the Windows console. On Linux and macOS the dock reads whole lines, so those keys do not work there. Ctrl+C does not stop the dock on Windows. On Linux and macOS, Ctrl+C stops the host (checked in code, not verified in a real terminal). The code does not use Cmd, so Cmd shortcuts are not supported on macOS (not verified on a real Mac). The keys in the herdr-app window come from herdr-app; their behavior on macOS is not verified.
 
 ## Installation
 

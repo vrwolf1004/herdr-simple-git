@@ -19,7 +19,7 @@ The pane is a boxed panel titled `🐺  herdr-simple-git  🌕`. It shows the fo
   herdr-simple-git         main           push 전 1개
 ```
 
-Press `Ctrl+H` to open a help popup over the panel; press `Esc` to close it. In English it lists `[folder path] choose folder`, `[n] select repo, then [u] update (pull)`, `[Enter] update now`, `[t] theme`, and `[l] language`. The same keys are translated in the other languages. `Ctrl+H` works on Windows, and only when the input line is empty (Ctrl+H and Backspace are the same key code there).
+Press `Ctrl+H` to open a help popup over the panel; press `Esc` to close it. With no popup open, `Esc` clears the selected repo. Press `Ctrl+Q` to quit: it asks for `y` and then stops the host; any other key cancels. In English it lists `[folder path] choose folder`, `[n] select repo, then [u] update (pull)`, `[Enter] update now`, `[t] theme`, and `[l] language`. The same keys are translated in the other languages. `Ctrl+H` works on Windows, and only when the input line is empty (Ctrl+H and Backspace are the same key code there).
 
 ## Theme and language
 
@@ -62,6 +62,7 @@ herdr plugin action invoke dock-stop --plugin herdr-simple-git            # Linu
 - Every third refresh, the workspace is moved to the bottom of the list, as herdr-timekit does.
 - The host reads the state and config paths from `start`, because the pane does not get the `HERDR_PLUGIN_*` variables. The language comes from the saved `lang` choice, then the usual order (environment variable, `config.json`, OS language).
 - On Windows the host reads keys directly from the console so it can tell Ctrl+H apart; what you type is shown on the input line.
+- On Linux and macOS the host reads whole lines, so Ctrl+H and Ctrl+Q do not work there. Ctrl+C stops the host (checked in code; not verified in a real terminal). On Windows Ctrl+C does not stop it.
 
 ## Limits
 
@@ -72,6 +73,6 @@ herdr plugin action invoke dock-stop --plugin herdr-simple-git            # Linu
 
 ## Files
 
-- `src/dock.py`: dock host and commands (`start`, `stop`, `host`)
+- `src/extend/dock.py`: dock host and commands (`start`, `stop`, `host`)
 - `herdr_api`: herdr CLI and socket helper, imported from the linked `herdr-dock-grid` (no local copy)
 - `src/locales/*.json`: `dock.*` messages, same languages as the rest of the plugin

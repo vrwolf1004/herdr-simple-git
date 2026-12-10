@@ -1,4 +1,5 @@
 {
+  "dock.quit_confirm": "Beenden? y zum Beenden, andere Taste zum Bleiben",
   "hint.help": "Strg+H Hilfe",
   "error.no_repo_config": "Trage den Repository-Pfad in {path} ein",
   "error.git_failed": "git {args} fehlgeschlagen\n{stderr}",

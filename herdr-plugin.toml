@@ -7,35 +7,35 @@ platforms = ["windows", "linux", "macos"]
 
 [[startup]]
 platforms = ["linux", "macos"]
-command = ["python3", "-X", "utf8", "src/dock.py", "start"]
+command = ["python3", "-X", "utf8", "src/extend/dock.py", "start"]
 
 [[startup]]
 platforms = ["windows"]
-command = ["python", "-X", "utf8", "src/dock.py", "start"]
+command = ["python", "-X", "utf8", "src/extend/dock.py", "start"]
 
 [[actions]]
 id = "update"
 title = "Git update (pull) (--ff-only)"
 contexts = ["workspace"]
-command = ["python", "-X", "utf8", "src/index.py", "update"]
+command = ["python", "-X", "utf8", "src/extend/index.py", "update"]
 
 [[actions]]
 id = "commit"
 title = "Git commit all changes"
 contexts = ["workspace"]
-command = ["python", "-X", "utf8", "src/index.py", "commit"]
+command = ["python", "-X", "utf8", "src/extend/index.py", "commit"]
 
 [[actions]]
 id = "push"
 title = "Git push"
 contexts = ["workspace"]
-command = ["python", "-X", "utf8", "src/index.py", "push"]
+command = ["python", "-X", "utf8", "src/extend/index.py", "push"]
 
 [[actions]]
 id = "all"
 title = "Git update (pull), commit, push"
 contexts = ["workspace"]
-command = ["python", "-X", "utf8", "src/index.py", "all"]
+command = ["python", "-X", "utf8", "src/extend/index.py", "all"]
 
 # Dock agent: one "N repos" entry in the herdr-dock workspace. Python 3 standard library only.
 [[actions]]
@@ -43,25 +43,25 @@ id = "dock-start"
 title = "Git repos: show dock agent"
 platforms = ["linux", "macos"]
 contexts = ["global"]
-command = ["python3", "-X", "utf8", "src/dock.py", "start"]
+command = ["python3", "-X", "utf8", "src/extend/dock.py", "start"]
 
 [[actions]]
 id = "dock-stop"
 title = "Git repos: hide dock agent"
 platforms = ["linux", "macos"]
 contexts = ["global"]
-command = ["python3", "-X", "utf8", "src/dock.py", "stop"]
+command = ["python3", "-X", "utf8", "src/extend/dock.py", "stop"]
 
 [[actions]]
 id = "dock-start-windows"
 title = "Git repos: show dock agent"
 platforms = ["windows"]
 contexts = ["global"]
-command = ["python", "-X", "utf8", "src/dock.py", "start"]
+command = ["python", "-X", "utf8", "src/extend/dock.py", "start"]
 
 [[actions]]
 id = "dock-stop-windows"
 title = "Git repos: hide dock agent"
 platforms = ["windows"]
 contexts = ["global"]
-command = ["python", "-X", "utf8", "src/dock.py", "stop"]
+command = ["python", "-X", "utf8", "src/extend/dock.py", "stop"]

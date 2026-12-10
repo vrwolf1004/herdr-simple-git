@@ -10,10 +10,13 @@ import subprocess
 import sys
 from pathlib import Path
 
+# core 모듈(gitstatus, i18n, app_status)은 src/core 에 있다. 이 파일을 직접 실행해도 찾도록 경로를 넣는다.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "core"))
+
 from gitstatus import parse_status_z
 from i18n import t
 
-PLUGIN_DIR = Path(__file__).resolve().parent.parent
+PLUGIN_DIR = Path(__file__).resolve().parents[2]
 
 # repo.txt holds the absolute path of the repository to sync.
 # commit-message.txt is optional; without it the commit message is "update <time>".

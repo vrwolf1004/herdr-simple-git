@@ -6,7 +6,8 @@ from pathlib import Path
 from unittest import mock
 
 SRC = Path(__file__).resolve().parents[1] / "src"
-sys.path.insert(0, str(SRC))
+for folder in (SRC / "core", SRC / "extend"):
+    sys.path.insert(0, str(folder))
 os.environ.setdefault("HERDR_SIMPLE_GIT_LANG", "en")
 
 import dock  # noqa: E402

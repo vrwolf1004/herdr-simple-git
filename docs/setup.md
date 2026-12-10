@@ -5,7 +5,7 @@ This guide covers installing `herdr-simple-git` and configuring the repository i
 ## Requirements
 
 - [herdr](https://herdr.dev) 0.9.0 or later
-- Python 3.10 or later (the plugin runs `python -X utf8 src/index.py`)
+- Python 3.10 or later (Windows runs `python -X utf8 src/extend/index.py`; Linux and macOS run `python3` for the dock and `python` for the Git actions, as the manifest declares)
 - Git on `PATH`
 
 ## Install
