@@ -23,7 +23,14 @@
 ## 실행 확인에서 찾은 개선점 (2026-10-21)
 
 - [x] **dock start 가 heartbeat 만 보고 일찍 끝남** (pane 존재 확인 추가. `PaneAliveTest`) (`cmd_start`, `recently("heartbeat")`): radio 와 같은 문제다. pane 존재 확인을 추가한다.
-- [ ] **저장소 스캔 진행 표시**: 백그라운드 스캔은 끝났지만 스캔 중임을 보여 주지 않는다.
+- [x] **저장소 스캔 진행 표시**: 스캔 중이면 목록 위에 `dock.scanning` 줄을 보여 준다. 근거: `RepoScanner.is_scanning` (`src/extend/dock.py` 의 `RepoScanner`), `build_screen(scanning=)` (`dock.py:312`), 테스트 `tests/test_scan_status.py` (`ScanningFlagTest`, `ScanScreenTest`). 깜박임과 줄 폭은 아래 결정 필요 절에서 따로 본다.
+
+## 결정 필요 (2026-12-11)
+
+- [x] **스캔 표시 깜박임**: 결정(2026-12-11): 스캔이 1초(`SCAN_SHOW_AFTER_SECONDS`, `src/extend/dock.py`)를 넘길 때만 `dock.scanning` 줄을 띄운다. 근거: `RepoScanner.is_scanning` 과 테스트 `tests/test_scan_status.py` 의 `ScanDelayTest` (짧은 스캔은 숨김, 1초 넘으면 표시). 실제 화면에서 깜박임이 사라졌는지는 아직 보지 않았다.
+  - 확인 방법: 저장소를 여러 개 둔 폴더에서 herdr 를 띄우고 5초 간격으로 줄이 깜박이는지 본다.
+- [ ] **스캔 표시 줄 폭**: 한국어, 일본어, 러시아어, 독일어 문구(`dock.scanning`)가 상자 안에서 넘치거나 테두리가 맞지 않는지 확인 필요.
+  - 확인 방법: 각 언어로 바꾼 뒤 herdr 에서 상자 테두리가 맞는지 본다 (`display_width` 는 `src/extend/dock.py:223` 에서 한글과 CJK 를 2칸으로 센다).
 
 ## 2x2 배치 공용화 (현재 상태 정리, 동작 변경 없음, 2026-12-11)
 

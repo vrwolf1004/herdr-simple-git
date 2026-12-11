@@ -18,6 +18,7 @@
   "dock.folder_set": "Папка задана: {folder}",
   "dock.folder_missing": "Папка не найдена: {path}",
   "dock.no_repos": "В папке {folder} нет git-репозиториев.",
+  "dock.scanning": "сканирование репозиториев…",
   "dock.help": "[путь] выбрать папку   [номер] выбрать репо, затем [u] обновить (pull)   [Enter] обновить сразу   [t] тема   [l] язык",
   "dock.clean": "без изменений",
   "dock.changed": "изменено: {count}",
