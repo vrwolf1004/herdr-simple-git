@@ -7,10 +7,6 @@ import { exec, pickFolder, theme, props, openOverlay } from "herdr";
 import { detailOf, stateOf, filterRepos, versionTagOf } from "./core.js";
 
 // Ctrl+Q and ✕ ask before closing this window (the shipped confirm mod runs the close on Enter). Esc only closes the open modal.
-function svgOf(path, size, color) {
-  return div().text_color(color).flex().items_center().justify_center().child(svg(path).size(size));
-}
-
 const askClose = () => openOverlay({ mod: "confirm", kind: "dialog", props: { title: "Close this window?", detail: "Enter closes it. Esc keeps it open.", command: { name: "overlay.close", args: { id: props().overlay } } } });
 
 // Where the herdr-simple-git repo is cloned. Change this to your own path.
@@ -27,7 +23,7 @@ export default class PluginView extends View {
     this.detail = "";
     this.selected = null;
     this.updating = false;
-    this.filter = InputState.new({ placeholder: "Filter repositories…" });
+    this.filter = InputState.new({ placeholder: "filter repos..." });
     this.filter.on("change", (_e, cx) => cx.notify());
     this.refresh(cx);
   }
@@ -101,7 +97,7 @@ export default class PluginView extends View {
   }
 
   render(cx) {
-    // Light card table (the design reference): app bar, title + path chip, outline Refresh, row hover tint.
+    // Title row (Git, path, [choose folder] [reflesh] [x]), filter row with the repo count, then the table.
     const t = theme();
     const tone = { blocked: t.blocked, working: t.working, idle: t.idle };
     const chip = (text, c, bg) => div().px(10).h(20).rounded(10).flex().items_center().text_size(11)
@@ -117,10 +113,6 @@ export default class PluginView extends View {
     const shown = filterRepos(this.repos, query);
     const head = h_flex().px(10).h(34).gap(6).items_center().bg(t.surface)
       .child(th("repo", 140)).child(th("branch", 80)).child(th("changed", 56)).child(th("version / tag", 150)).child(th("status", 84));
-    const closeBtn = () => div().id("herdr-simple-git-close").size(28).flex().items_center().justify_center().rounded(8)
-      .border(1).border_color(t.border).bg(t.popover).hover((el) => el.bg(t.border)).cursor_pointer()
-      .on_click(() => askClose()).tooltip("Close")
-      .child(svgOf("icons/lucide/x.svg", 14, t.foreground));
     return v_flex()
       .id("herdr-simple-git").relative()
       .track_focus(this.handle)
@@ -129,30 +121,32 @@ export default class PluginView extends View {
         if (e.key !== "escape") return;
         if (this.selected) { this.selected = null; return cx.notify(); }
       })
-      .size_full().min_h(0).p(12).gap(12).bg(t.popover).text_size(12)
-      // app bar
-      .child(h_flex().px(12).h(34).items_center().gap(8).rounded(10).bg(t.surface).border(1).border_color(t.border)
-        .child(div().size(8).rounded(4).bg(t.accent))
-        .child(div().text_size(12).font_semibold().text_color(t.foreground).child("herdr-app"))
-        .child(div().text_color(t.dim).child("/"))
-        .child(div().text_size(11).text_color(t.muted).child("simple-git"))
-        .child(div().flex_1())
-        .child(div().text_size(11).text_color(t.dim).child(`${this.repos.length} repositories`))
-        .child(closeBtn()))
-      // title row
+      .size_full().min_h(0).p(12).gap(10).bg(t.popover).text_size(12)
+      // title row: Git, folder, [choose folder] [reflesh] and [x] at the right end
       .child(h_flex().gap(10).items_center()
         .child(div().text_size(16).font_bold().text_color(t.foreground).child("Git"))
         .child(div().px(8).h(20).rounded(5).flex().items_center().text_size(11).bg(t.surface).border(1).border_color(t.border)
           .text_color(t.muted).truncate().child(this.folder))
         .child(div().flex_1())
-        .child(div().id("herdr-simple-git-folder").px(12).h(28).rounded(8).flex().items_center()
-          .bg(t.popover).border(1).border_color(t.border).text_color(t.foreground)
-          .on_click((_e, cx) => this.chooseFolder(cx)).child("Choose folder…"))
-        .child(div().id("herdr-simple-git-refresh").px(12).h(28).rounded(8).flex().items_center().gap(6)
-          .bg(t.popover).border(1).border_color(t.border).text_color(t.foreground)
-          .on_click((_e, cx) => this.refresh(cx)).child(this.loading ? "loading…" : "↻  Refresh")))
-      // filter by repo name (not saved; shows the matches only)
-      .child(Input.new(this.filter))
+        // folder icon button, same look as the x button (herdr-obsidian's folder icon)
+        .child(div().id("herdr-simple-git-folder").size(26).flex().items_center().justify_center().rounded(7)
+          .border(1).border_color(t.border).bg(t.raised).hover((el) => el.bg(t.border)).cursor_pointer()
+          .tooltip("Choose folder").on_click((_e, cx) => this.chooseFolder(cx))
+          .child(svg("icons/lucide/folder.svg").size(14).text_color(t.foreground)))
+        // refresh button, same look and label as herdr-ai-feedbag's
+        .child(div().id("herdr-simple-git-refresh").px(12).h(26).rounded(7).bg(t.raised).border(1).border_color(t.border)
+          .flex().items_center().text_color(t.foreground)
+          .on_click((_e, cx) => { if (!this.loading) this.refresh(cx); })
+          .child(this.loading ? "loading…" : "↻ Refresh"))
+        // ✕ on the title line's right, same as the other herdr mods (asks before closing)
+        .child(div().id("herdr-simple-git-close").size(26).flex().items_center().justify_center().rounded(7)
+          .border(1).border_color(t.border).bg(t.raised).hover((el) => el.bg(t.border)).cursor_pointer()
+          .tooltip("Close").on_click(() => askClose())
+          .child(svg("icons/lucide/x.svg").size(14).text_color(t.foreground))))
+      // filter row: filter by repo name on the left, repo count on the right (filter is not saved)
+      .child(h_flex().gap(10).items_center()
+        .child(div().flex_1().min_w(0).child(Input.new(this.filter)))
+        .child(div().text_color(t.dim).child(`| ${this.repos.length} repos..`)))
       // repo table
       .child(v_flex().flex_1().min_h(0).rounded(12).bg(t.popover).border(1).border_color(t.border).overflow_hidden()
         .child(head)

@@ -36,5 +36,6 @@
   "commit.sensitive_warning": "Warnung: Diese Dateien könnten Geheimnisse enthalten: {files} (Commit wird fortgesetzt)",
   "update.no_upstream": "Update (pull): Branch '{branch}' hat kein upstream, nichts geholt. Einrichten mit: git push -u origin {branch}",
   "update.detached": "Update (pull): detached HEAD, nichts zu holen",
-  "update.no_commits": "Update (pull): Das Repo hat noch keine Commits, nichts geholt. Bitte zuerst committen"
+  "update.no_commits": "Update (pull): Das Repo hat noch keine Commits, nichts geholt. Bitte zuerst committen",
+  "dock.updated": "aktualisiert {time}"
 }
