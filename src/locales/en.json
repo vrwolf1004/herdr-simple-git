@@ -36,5 +36,6 @@
   "commit.sensitive_warning": "warning: these files may contain secrets: {files} (committing anyway)",
   "update.no_upstream": "update (pull): '{branch}' has no upstream, nothing pulled. Set one with: git push -u origin {branch}",
   "update.detached": "update (pull): detached HEAD, nothing to pull",
-  "update.no_commits": "update (pull): this repo has no commits yet, nothing pulled. Make a commit first"
+  "update.no_commits": "update (pull): this repo has no commits yet, nothing pulled. Make a commit first",
+  "dock.updated": "updated {time}"
 }

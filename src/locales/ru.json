@@ -36,5 +36,6 @@
   "commit.sensitive_warning": "Предупреждение: в файлах могут быть секреты: {files} (коммит продолжается)",
   "update.no_upstream": "обновление (pull): у ветки '{branch}' нет upstream, ничего не получено. Задайте: git push -u origin {branch}",
   "update.detached": "обновление (pull): detached HEAD, получать нечего",
-  "update.no_commits": "обновление (pull): в репозитории ещё нет коммитов, ничего не получено. Сначала сделайте коммит"
+  "update.no_commits": "обновление (pull): в репозитории ещё нет коммитов, ничего не получено. Сначала сделайте коммит",
+  "dock.updated": "обновлено {time}"
 }

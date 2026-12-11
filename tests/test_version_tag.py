@@ -114,7 +114,7 @@ class RealRepoVersionTagTest(unittest.TestCase):
     def test_dock_row_shows_version_and_tag(self):
         self.write_manifest('version = "0.7.7"\n')
         git(self.repo, "tag", "v0.8.5")
-        line = dock.repo_line(dock.repo_status(str(self.repo)), 1)
+        line = dock.repo_lines(dock.repo_status(str(self.repo)), 1)[1]
         self.assertTrue(line.endswith("v0.7.7 (tag 0.8.5)"), line)
 
     def test_dock_row_shows_flags_without_numbers(self):
@@ -122,7 +122,7 @@ class RealRepoVersionTagTest(unittest.TestCase):
         git(self.repo, "tag", "0.7.7")
         status = dock.repo_status(str(self.repo))
         status.update({"ahead": 2, "behind": 3, "changed": 2})
-        line = dock.repo_line(status, 1)
+        line = "\n".join(dock.repo_lines(status, 1))
         self.assertIn("2 changed", line)
         self.assertIn("pull pending", line)
         self.assertIn("push pending", line)

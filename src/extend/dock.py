@@ -23,6 +23,7 @@ import sys
 import threading
 import time
 import unicodedata
+from datetime import datetime
 from pathlib import Path
 
 # core 모듈(gitstatus, i18n, app_status)은 src/core 에 있다. 이 파일을 직접 실행해도 찾도록 경로를 넣는다.
@@ -96,7 +97,9 @@ ERASE_LINE = "\x1b[K"
 ERASE_BELOW = "\x1b[J"
 AGENT_RANK = {"idle": 0, "working": 1, "blocked": 2}
 BOX_MIN_INNER = 44
-BOX_MAX_INNER = 64
+BOX_MAX_INNER = 70  # herdr-ai-feedbag 과 같은 상자 폭
+BOLD = "[1m"  # 제목과 저장소 이름은 굵게 (feedbag 의 서비스 제목처럼)
+END = "[22m"
 # 도크 화면 테마 (t 키로 순서대로 바꾼다). 빈 문자열은 터미널 기본색이다.
 THEMES = {
     "phosphor": "\x1b[38;2;51;255;51m",  # 형광 녹색 #33FF33
@@ -252,8 +255,9 @@ def wrap(text, width):
     return lines
 
 
-def repo_line(repo, number):
-    """대시보드 한 줄: 번호, 저장소, 브랜치, 상태 (변경 수와 pull/push 표시, 숫자 없음), 버전과 태그."""
+def repo_lines(repo, number):
+    """대시보드 한 저장소를 두 줄로 보인다 (feedbag 의 서비스 제목과 들여쓴 줄 구조): 첫 줄은 번호와 이름,
+    둘째 줄은 브랜치, 상태 (변경 수와 pull/push 표시, 숫자 없음), 버전과 태그."""
     if repo["error"]:
         detail = t("dock.error")
     else:
@@ -266,7 +270,7 @@ def repo_line(repo, number):
             parts.append(t("dock.push_pending"))
         detail = "  ".join(parts) or t("dock.clean")
     tag_text = version_tag_text(repo.get("version", "-"), repo.get("tag", "-"))
-    return f"{number:>2} {pad_to(repo['name'], 24)} {pad_to(repo['branch'], 14)} {pad_to(detail, 30)} {tag_text}"
+    return [f" {BOLD}{number} {repo['name']}{END}", f"   {repo['branch']}  {detail}  {tag_text}"]
 
 
 def panel(title, sections, color=""):
@@ -289,12 +293,6 @@ def panel(title, sections, color=""):
     return [color + line + "\x1b[0m" for line in out]
 
 
-def hint_row(width):
-    """하단 줄: 오른쪽에 Ctrl+H 도움말(회색). 배경색 없이 글자만 쓴다."""
-    text = t("hint.help")
-    return " " * max(0, width - display_width(text)) + "[2m" + text + "[22m"
-
-
 def shortcut_rows(text):
     """도움말 문구(항목 사이 세 칸)를 팝업 줄 목록으로 나눈다."""
     return [row.strip() for row in text.strip().split("   ")]
@@ -310,7 +308,15 @@ def overlay_popup(lines, rows, color):
         lines[top + index] = " " * left + row
 
 
-def build_screen(folder, repos, max_rows, notice="", color="", help_open=False, scanning=False):
+def footer_row(left, width):
+    """하단 줄: 왼쪽은 마지막 갱신 시각, 오른쪽은 Ctrl+H 도움말(회색). feedbag 의 푸터와 같은 자리에 둔다."""
+    hint = t("hint.help")
+    gap = max(1, width - display_width(left) - display_width(hint))
+    return f"{left}{' ' * gap}[2m{hint}[22m"
+
+
+def build_screen(folder, repos, max_rows, notice="", color="", help_open=False, scanning=False, updated_at=None):
+    title = f"{BOLD}🐺  herdr-simple-git  🌕{END}"
     if not folder:
         body = [t("dock.no_folder")]
     elif not os.path.isdir(folder):
@@ -321,19 +327,23 @@ def build_screen(folder, repos, max_rows, notice="", color="", help_open=False, 
         body.append(t("dock.scanning"))  # 목록은 마지막 스캔 결과를 그대로 보여 준다
     if notice:
         body.append(notice)
-    if folder and os.path.isdir(folder):
-        listing = [repo_line(repo, number) for number, repo in enumerate(repos, 1)] or [t("dock.no_repos", folder=folder)]
-    else:
-        listing = []
-    # pane 높이를 넘으면 목록 끝부터 줄인다. 맨 아래 입력줄이 들어갈 자리를 남겨야 스크롤이 생기지 않는다.
+    has_folder = bool(folder) and os.path.isdir(folder)
+    entries = [repo_lines(repo, number) for number, repo in enumerate(repos, 1)] if has_folder else []
+    stamp = updated_at.strftime("%H:%M:%S") if updated_at else "-"
+    left = t("dock.updated", time=stamp)
+    # 화면 높이를 넘으면 목록 끝(저장소 한 개 단위)부터 줄인다. 맨 아래 줄이 들어갈 자리를 남겨야 스크롤이 생기지 않는다.
     while True:
+        listing = [line for entry in entries for line in entry]
+        if not listing and has_folder:
+            listing = [t("dock.no_repos", folder=folder)]
+        if listing:
+            listing = listing + [""]  # feedbag 처럼 마지막 항목 뒤에 빈 줄을 둔다
         sections = [body] + ([listing] if listing else [])
-        inner = display_width(panel("🐺  herdr-simple-git  🌕", sections)[0]) - 2
-        # 힌트 줄은 상자 안쪽 너비(테두리 한 칸씩 제외)에 맞춘다. 그래야 상자 너비가 바뀌지 않는다
-        lines = panel("🐺  herdr-simple-git  🌕", sections + [[hint_row(inner - 2)]], color)
-        if len(lines) <= max_rows or len(listing) <= 1:
+        inner = display_width(panel(title, sections)[0]) - 2
+        lines = panel(title, sections + [[footer_row(left, inner - 2)]], color)
+        if len(lines) <= max_rows or len(entries) <= 1:
             break
-        listing = listing[:-1]
+        entries = entries[:-1]
     if help_open:
         overlay_popup(lines, shortcut_rows(t("dock.help")), color)
     return "\n".join(lines)
@@ -518,6 +528,7 @@ class RepoScanner:
         self.result = (None, [])  # (스캔한 folder, 저장소 상태 목록)
         self.scanning = False  # 지금 저장소를 훑는 중인지
         self.scan_started = 0.0  # 스캔을 시작한 시각 (monotonic). 오래 걸릴 때만 화면에 표시한다
+        self.updated_at = None  # 마지막 스캔이 끝난 시각 (화면 하단 표시)
         self.event = threading.Event()
         threading.Thread(target=self.run, daemon=True).start()
 
@@ -549,6 +560,7 @@ class RepoScanner:
             repos = [repo_status(path) for path in find_repos(folder or "")]
             with self.lock:
                 self.result = (folder, repos)
+                self.updated_at = datetime.now()
                 self.scanning = False
             time.sleep(SCAN_MIN_SECONDS)
 
@@ -594,7 +606,8 @@ def cmd_host(args):
         _, repos = scanner.latest()
         rows = shutil.get_terminal_size((80, 24)).lines - 1
         shown_notice = t("dock.quit_confirm") if typed.get("quit_asked") else notice
-        screen = build_screen(folder, repos, rows, shown_notice, THEMES[theme], help_open, scanner.is_scanning())
+        screen = build_screen(folder, repos, rows, shown_notice, THEMES[theme], help_open, scanner.is_scanning(),
+                              scanner.updated_at)
         frame = (screen, typed["text"])
         if frame != shown:
             # 같은 자리에 덮어쓴다. 화면을 지우면 터미널 스크롤백에 이전 프레임이 쌓인다.
