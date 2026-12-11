@@ -87,6 +87,7 @@ ALIVE_WITHIN_SECONDS = 15
 GIT_TIMEOUT_SECONDS = 10
 GIT_PULL_TIMEOUT_SECONDS = 120  # 원격 pull 은 네트워크를 타므로 상태 조회보다 길게 기다린다
 SCAN_MIN_SECONDS = 2  # 백그라운드 스캔은 이 간격보다 자주 하지 않는다
+SCAN_SHOW_AFTER_SECONDS = 1.0  # 스캔이 이보다 오래 걸릴 때만 '스캔 중' 을 보인다
 # Windows 에서 git 이 콘솔 창을 띄우지 않게 한다 (herdr-radio 와 같은 방식)
 NO_WINDOW = {"creationflags": subprocess.CREATE_NO_WINDOW} if os.name == "nt" else {}
 CURSOR_HOME = "\x1b[H"
@@ -309,13 +310,15 @@ def overlay_popup(lines, rows, color):
         lines[top + index] = " " * left + row
 
 
-def build_screen(folder, repos, max_rows, notice="", color="", help_open=False):
+def build_screen(folder, repos, max_rows, notice="", color="", help_open=False, scanning=False):
     if not folder:
         body = [t("dock.no_folder")]
     elif not os.path.isdir(folder):
         body = [t("dock.folder_missing", path=folder)]
     else:
         body = [t("dock.folder", folder=folder)]
+    if scanning and folder and os.path.isdir(folder):
+        body.append(t("dock.scanning"))  # 목록은 마지막 스캔 결과를 그대로 보여 준다
     if notice:
         body.append(notice)
     if folder and os.path.isdir(folder):
@@ -513,6 +516,8 @@ class RepoScanner:
         self.lock = threading.Lock()
         self.wanted = None
         self.result = (None, [])  # (스캔한 folder, 저장소 상태 목록)
+        self.scanning = False  # 지금 저장소를 훑는 중인지
+        self.scan_started = 0.0  # 스캔을 시작한 시각 (monotonic). 오래 걸릴 때만 화면에 표시한다
         self.event = threading.Event()
         threading.Thread(target=self.run, daemon=True).start()
 
@@ -525,15 +530,26 @@ class RepoScanner:
         with self.lock:
             return self.result
 
+    def is_scanning(self, now=None):
+        """화면에 '스캔 중' 을 띄울지. 스캔이 SCAN_SHOW_AFTER_SECONDS 를 넘긴 때만 참이다 (짧은 스캔의 깜박임을 막는다)."""
+        with self.lock:
+            if not self.scanning:
+                return False
+            now = time.monotonic() if now is None else now
+            return now - self.scan_started >= SCAN_SHOW_AFTER_SECONDS
+
     def run(self):
         while True:
             self.event.wait()
             self.event.clear()
             with self.lock:
                 folder = self.wanted
+                self.scanning = True
+                self.scan_started = time.monotonic()
             repos = [repo_status(path) for path in find_repos(folder or "")]
             with self.lock:
                 self.result = (folder, repos)
+                self.scanning = False
             time.sleep(SCAN_MIN_SECONDS)
 
 
@@ -578,7 +594,7 @@ def cmd_host(args):
         _, repos = scanner.latest()
         rows = shutil.get_terminal_size((80, 24)).lines - 1
         shown_notice = t("dock.quit_confirm") if typed.get("quit_asked") else notice
-        screen = build_screen(folder, repos, rows, shown_notice, THEMES[theme], help_open)
+        screen = build_screen(folder, repos, rows, shown_notice, THEMES[theme], help_open, scanner.is_scanning())
         frame = (screen, typed["text"])
         if frame != shown:
             # 같은 자리에 덮어쓴다. 화면을 지우면 터미널 스크롤백에 이전 프레임이 쌓인다.
