@@ -23,7 +23,7 @@ export default class PluginView extends View {
     this.detail = "";
     this.selected = null;
     this.updating = false;
-    this.filter = InputState.new({ placeholder: "filter repos..." });
+    this.filter = InputState.new({ placeholder: "filter name" });
     this.filter.on("change", (_e, cx) => cx.notify());
     this.refresh(cx);
   }
@@ -146,7 +146,7 @@ export default class PluginView extends View {
       // filter row: filter by repo name on the left, repo count on the right (filter is not saved)
       .child(h_flex().gap(10).items_center()
         .child(div().flex_1().min_w(0).child(Input.new(this.filter)))
-        .child(div().text_color(t.dim).child(`| ${this.repos.length} repos..`)))
+        .child(div().text_color(t.dim).child(`${this.repos.length} repositories`)))
       // repo table
       .child(v_flex().flex_1().min_h(0).rounded(12).bg(t.popover).border(1).border_color(t.border).overflow_hidden()
         .child(head)
