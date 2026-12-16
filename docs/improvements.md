@@ -11,7 +11,7 @@
   - 근거: `herdr-plugin.toml:8-30` (`update`, `commit`, `push`, `all` 의 `command` 줄 12, 18, 24, 30). 파일 상단 `platforms = ["windows", "linux", "macos"]`.
   - 실행기 이름이 `python` 이라 Linux/macOS 에 `python` 이 없으면 이 네 액션이 실패한다. dock 액션(`:34-62`)만 `platforms` 로 OS 를 나눴다. herdr-timekit 처럼 OS 별 블록(`python3` / `python`)으로 나누는 방식을 따른다.
 
-- **[중간] git 원격 호출에 시간 제한과 stdin 설정이 없음** (확인 필요)
+- **[완료, 2026-12-16] git 원격 호출에 시간 제한과 stdin 설정이 없음** (`run_git` 에 `GIT_TIMEOUT=300`, `stdin=DEVNULL`. 테스트 `tests/test_git_timeout.py`)
   - 근거: `src/extend/index.py:33-45`(`git()`), `:48`(`pull --ff-only`), `:104`(`push`)
   - `stdin` 을 막지 않아 자격 증명 입력을 기다리며 멈출 수 있다. `dock.py` 의 `repo_status` 는 `GIT_TIMEOUT_SECONDS` 를 쓰므로 같은 방식으로 맞출 수 있다.
 
@@ -28,7 +28,7 @@
 
 ## 개선 제안 (2026-10-23)
 
-### 1. 커밋 전에 들어갈 파일 목록을 보여 주지 않음
+### 1. 커밋 전에 들어갈 파일 목록을 보여 주지 않음 (완료, 2026-12-16 코드 확인: 목록과 민감 파일 경고 표시. 커밋을 막지는 않음 — 막을지는 결정 필요)
 
 - **현상**: `commit` 은 확인 없이 `git add -A` 를 실행하고(`src/extend/index.py:77`), 커밋 뒤에 파일 수만 출력한다(`src/extend/index.py:79`). 어떤 파일이 들어갔는지 기록이 남지 않는다. `.gitignore` 에 없는 `.env` 나 임시 파일도 그대로 커밋된다.
 - **개선안**: 출력에 스테이징 목록을 넣는다. `.env`, `*.pem` 같은 이름이 보이면 경고하고 커밋을 멈추는 방식을 검토한다. 기본 동작을 바꿀지는 정해야 한다(확인 필요).
@@ -36,7 +36,7 @@
 - **확인**: `.env` 를 넣은 저장소에서 `commit` 을 실행해 경고와 목록이 나오는지 본다.
 → 완료: 커밋 전에 파일 목록을 보여 주고, 민감해 보이는 파일 이름이 있으면 경고한다 (커밋은 막지 않는다).
 
-### 2. upstream 이 없을 때 `update` 가 안내 없이 git 오류를 냄
+### 2. upstream 이 없을 때 `update` 가 안내 없이 git 오류를 냄 (완료, 코드 반영 2026-12-16)
 
 - **현상**: `update` 는 upstream 을 확인하지 않고 `git pull --ff-only` 를 실행한다(`src/extend/index.py:46-52`). upstream 이 없으면 git 의 영문 stderr 만 나온다. 같은 상황의 `push` 는 `git push -u origin <branch>` 안내를 준다(`src/extend/index.py:82-99`, 키 `push.no_upstream`).
 - **개선안**: `update` 도 `has_upstream` 을 먼저 확인하고, `push` 와 같은 형식의 안내 문구를 낸다.

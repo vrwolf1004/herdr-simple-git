@@ -18,6 +18,9 @@ from i18n import t
 
 PLUGIN_DIR = Path(__file__).resolve().parents[2]
 
+# 원격 호출(pull, push)이 멈춰도 herdr 가 기다리지 않도록 상한을 둔다. stdin 은 닫아 인증 프롬프트에 매달리지 않는다.
+GIT_TIMEOUT = 300
+
 # repo.txt holds the absolute path of the repository to sync.
 # commit-message.txt is optional; without it the commit message is "update <time>".
 CONFIG_DIR = Path(os.environ.get("HERDR_PLUGIN_CONFIG_DIR") or PLUGIN_DIR / "config")
@@ -37,27 +40,31 @@ def read_config(name):
     return file.read_text(encoding="utf-8-sig").strip()
 
 
+def run_git(repo, args):
+    try:
+        return subprocess.run(
+            ["git", "-C", repo, *args],
+            stdin=subprocess.DEVNULL,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=GIT_TIMEOUT,
+            **NO_WINDOW,
+        )
+    except subprocess.TimeoutExpired:
+        raise PluginError(t("error.git_failed", args=" ".join(args), stderr=f"timeout {GIT_TIMEOUT} s"))
+
+
 def git(repo, args):
-    result = subprocess.run(
-        ["git", "-C", repo, *args],
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        errors="replace",
-        **NO_WINDOW,
-    )
+    result = run_git(repo, args)
     if result.returncode != 0:
         raise PluginError(t("error.git_failed", args=" ".join(args), stderr=result.stderr.strip()))
     return result.stdout.strip()
 
 
 def has_commits(repo):
-    result = subprocess.run(
-        ["git", "-C", repo, "rev-parse", "--verify", "--quiet", "HEAD"],
-        capture_output=True,
-        text=True,
-        **NO_WINDOW,
-    )
+    result = run_git(repo, ["rev-parse", "--verify", "--quiet", "HEAD"])
     return result.returncode == 0
 
 
@@ -86,14 +93,7 @@ def update(repo):
 
 def git_raw(repo, args):
     """앞뒤 공백을 지우지 않은 출력. porcelain 의 첫 글자가 공백인 항목을 잘못 자르지 않게 한다."""
-    result = subprocess.run(
-        ["git", "-C", repo, *args],
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        errors="replace",
-        **NO_WINDOW,
-    )
+    result = run_git(repo, args)
     if result.returncode != 0:
         raise PluginError(t("error.git_failed", args=" ".join(args), stderr=result.stderr.strip()))
     return result.stdout
@@ -127,12 +127,7 @@ def commit(repo):
 
 
 def has_upstream(repo):
-    result = subprocess.run(
-        ["git", "-C", repo, "rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{u}"],
-        capture_output=True,
-        text=True,
-        **NO_WINDOW,
-    )
+    result = run_git(repo, ["rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{u}"])
     return result.returncode == 0
 
 
